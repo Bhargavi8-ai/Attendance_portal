@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Attendance Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .login-card h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .login-card input {
+            width: 100%;
+            padding: 15px;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            font-size: 18px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .login-card input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .login-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .main-screen {
+            display: none;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .date-time {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .children-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .child-card {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 85px;
+        }
+        
+        .child-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .roll-number {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 0 auto 15px;
+            color: white;
+        }
+        
+        .student-photo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #667eea;
+            margin-right: 10px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: #666;
+            text-align: center;
+            line-height: 1.1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .student-photo:hover {
+            transform: scale(1.05);
+            border-color: #764ba2;
+        }
+        
+        .student-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        .child-name {
+            font-size: 0.95em;
+            font-weight: bold;
+            margin-bottom: 3px;
+            color: #333;
+        }
+        
+        .attendance-checkbox {
+            transform: scale(1.2);
+            margin-right: 6px;
+            cursor: pointer;
+        }
+        
+        .attendance-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            margin: 3px 0;
+        }
+        
+        .check-in-time {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .student-info {
+            flex: 1;
+            margin: 0 8px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .add-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .reset-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .export-btn {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .logout-btn {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #dc3545;
+            color: white;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            margin: 15px 0;
+        }
+        
+        .photo-upload-section {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .photo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #ddd;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .photo-preview:hover {
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+        
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-preview-text {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.3;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: #17a2b8;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 5px;
+        }
+        
+        .remove-photo-btn {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .status-indicator {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .status-present { background: #4CAF50; }
+        .status-absent { background: #f44336; }
+        .status-pending { background: #ffa726; }
+        
+        @media (max-width: 1200px) {
+            .children-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .children-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .child-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+                min-height: auto;
+            }
+            
+            .student-photo {
+                margin: 0 auto 15px;
+                width: 60px;
+                height: 60px;
+            }
+            
+            .student-info {
+                text-align: center;
+                margin: 0 0 15px 0;
+            }
+            
+            .attendance-control {
+                margin-left: 0;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-btn {
+                width: 200px;
+            }
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4em;
+            z-index: 1000;
+            pointer-events: none;
+            animation: celebrate 1s ease-out;
+        }
+        
+        @keyframes celebrate {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <h1>Attendance Tracker</h1>
+            <p style="margin-bottom: 20px; font-size: 18px;">Welcome! Please enter the access code</p>
+            <input type="password" id="accessCode" placeholder="Enter access code" maxlength="10">
+            <button class="login-btn" onclick="login()">Enter Classroom 🚀</button>
+            <p style="margin-top: 15px; font-size: 14px; color: #666;">
+                Default code: <strong>kids123</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Attendance Screen -->
+    <div class="main-screen" id="mainScreen">
+        <div class="container">
+            <div class="header">
+                <h1>Today's Attendance</h1>
+                <div class="date-time" id="dateTime"></div>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="presentCount">0</div>
+                        <div>Present</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="absentCount">0</div>
+                        <div>Absent</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn add-btn" onclick="showAddChildModal()">+ Add Student</button>
+                <button class="control-btn export-btn" onclick="exportAttendance()">Export Report</button>
+                <button class="control-btn logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="children-grid" id="childrenGrid">
+                <!-- Children cards will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Child Modal -->
+    <div class="modal" id="addChildModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">Add New Student</h2>
+            
+            <div class="photo-upload-section">
+                <div class="photo-preview" id="photoPreview" onclick="document.getElementById('photoInput').click()">
+                    <div class="photo-preview-text">Click to add<br>student photo</div>
+                </div>
+                <input type="file" id="photoInput" class="file-input" accept="image/*" onchange="previewPhoto(event)">
+                <div>
+                    <button type="button" class="upload-btn" onclick="document.getElementById('photoInput').click()">
+                        Choose Photo
+                    </button>
+                    <button type="button" class="remove-photo-btn" id="removePhotoBtn" onclick="removePreviewPhoto()" style="display: none;">
+                        Remove
+                    </button>
+                </div>
+            </div>
+            
+            <input type="text" id="childNameInput" class="modal-input" placeholder="Student Name" maxlength="30">
+            <input type="text" id="rollNumberInput" class="modal-input" placeholder="Roll Number (e.g., 031)" maxlength="10">
+            
+            <div style="margin: 20px 0;">
+                <button class="login-btn" onclick="addChild()" style="margin-right: 10px;">Add Student</button>
+                <button class="control-btn" onclick="closeModal()" style="background: #6c757d; color: white;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div class="modal" id="reportModal">
+        <div class="modal-content" style="max-width: 800px; max-height: 80vh; overflow: auto;">
+            <h2 style="margin-bottom: 20px;">Attendance Report</h2>
+            <div id="reportContent" style="text-align: left; font-family: monospace; white-space: pre-wrap;"></div>
+            <div style="margin: 20px 0; text-align: center;">
+                <button class="control-btn export-btn" onclick="downloadReport()" style="margin-right: 10px;">Download Report</button>
+                <button class="control-btn" onclick="closeReportModal()" style="background: #6c757d; color: white;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ACCESS_CODE = 'kids123';
+        let children = [
+            { id: 1, name: 'Emma Johnson', rollNumber: '001', status: 'absent', checkInTime: null, photo: null },
+            { id: 2, name: 'Liam Smith', rollNumber: '002', status: 'absent', checkInTime: null, photo: null },
+            { id: 3, name: 'Olivia Brown', rollNumber: '003', status: 'absent', checkInTime: null, photo: null },
+            { id: 4, name: 'Noah Davis', rollNumber: '004', status: 'absent', checkInTime: null, photo: null },
+            { id: 5, name: 'Sophia Wilson', rollNumber: '005', status: 'absent', checkInTime: null, photo: null },
+            { id: 6, name: 'Mason Miller', rollNumber: '006', status: 'absent', checkInTime: null, photo: null },
+            { id: 7, name: 'Ava Garcia', rollNumber: '007', status: 'absent', checkInTime: null, photo: null },
+            { id: 8, name: 'Lucas Martinez', rollNumber: '008', status: 'absent', checkInTime: null, photo: null },
+            { id: 9, name: 'Isabella Rodriguez', rollNumber: '009', status: 'absent', checkInTime: null, photo: null },
+            { id: 10, name: 'Ethan Anderson', rollNumber: '010', status: 'absent', checkInTime: null, photo: null },
+            { id: 11, name: 'Mia Taylor', rollNumber: '011', status: 'absent', checkInTime: null, photo: null },
+            { id: 12, name: 'Alexander Thomas', rollNumber: '012', status: 'absent', checkInTime: null, photo: null },
+            { id: 13, name: 'Charlotte Jackson', rollNumber: '013', status: 'absent', checkInTime: null, photo: null },
+            { id: 14, name: 'Benjamin White', rollNumber: '014', status: 'absent', checkInTime: null, photo: null },
+            { id: 15, name: 'Amelia Harris', rollNumber: '015', status: 'absent', checkInTime: null, photo: null },
+            { id: 16, name: 'James Martin', rollNumber: '016', status: 'absent', checkInTime: null, photo: null },
+            { id: 17, name: 'Harper Thompson', rollNumber: '017', status: 'absent', checkInTime: null, photo: null },
+            { id: 18, name: 'William Garcia', rollNumber: '018', status: 'absent', checkInTime: null, photo: null },
+            { id: 19, name: 'Evelyn Martinez', rollNumber: '019', status: 'absent', checkInTime: null, photo: null },
+            { id: 20, name: 'Michael Robinson', rollNumber: '020', status: 'absent', checkInTime: null, photo: null },
+            { id: 21, name: 'Abigail Clark', rollNumber: '021', status: 'absent', checkInTime: null, photo: null },
+            { id: 22, name: 'Daniel Rodriguez', rollNumber: '022', status: 'absent', checkInTime: null, photo: null },
+            { id: 23, name: 'Emily Lewis', rollNumber: '023', status: 'absent', checkInTime: null, photo: null },
+            { id: 24, name: 'Matthew Lee', rollNumber: '024', status: 'absent', checkInTime: null, photo: null },
+            { id: 25, name: 'Elizabeth Walker', rollNumber: '025', status: 'absent', checkInTime: null, photo: null },
+            { id: 26, name: 'Joseph Hall', rollNumber: '026', status: 'absent', checkInTime: null, photo: null },
+            { id: 27, name: 'Sofia Allen', rollNumber: '027', status: 'absent', checkInTime: null, photo: null },
+            { id: 28, name: 'David Young', rollNumber: '028', status: 'absent', checkInTime: null, photo: null },
+            { id: 29, name: 'Avery Hernandez', rollNumber: '029', status: 'absent', checkInTime: null, photo: null },
+            { id: 30, name: 'Samuel King', rollNumber: '030', status: 'absent', checkInTime: null, photo: null },
+            { id: 31, name: 'Grace Wright', rollNumber: '031', status: 'absent', checkInTime: null, photo: null },
+            { id: 32, name: 'Henry Lopez', rollNumber: '032', status: 'absent', checkInTime: null, photo: null },
+            { id: 33, name: 'Scarlett Hill', rollNumber: '033', status: 'absent', checkInTime: null, photo: null },
+            { id: 34, name: 'Sebastian Scott', rollNumber: '034', status: 'absent', checkInTime: null, photo: null },
+            { id: 35, name: 'Victoria Green', rollNumber: '035', status: 'absent', checkInTime: null, photo: null },
+            { id: 36, name: 'Jack Wilson', rollNumber: '036', status: 'absent', checkInTime: null, photo: null },
+            { id: 37, name: 'Luna Brown', rollNumber: '037', status: 'absent', checkInTime: null, photo: null },
+            { id: 38, name: 'Aiden Davis', rollNumber: '038', status: 'absent', checkInTime: null, photo: null },
+            { id: 39, name: 'Chloe Miller', rollNumber: '039', status: 'absent', checkInTime: null, photo: null },
+            { id: 40, name: 'Owen Johnson', rollNumber: '040', status: 'absent', checkInTime: null, photo: null },
+            { id: 41, name: 'Zoe Smith', rollNumber: '041', status: 'absent', checkInTime: null, photo: null },
+            { id: 42, name: 'Luca Garcia', rollNumber: '042', status: 'absent', checkInTime: null, photo: null },
+            { id: 43, name: 'Aria Martinez', rollNumber: '043', status: 'absent', checkInTime: null, photo: null },
+            { id: 44, name: 'Grayson Lee', rollNumber: '044', status: 'absent', checkInTime: null, photo: null },
+            { id: 45, name: 'Layla Anderson', rollNumber: '045', status: 'absent', checkInTime: null, photo: null },
+            { id: 46, name: 'Hudson Taylor', rollNumber: '046', status: 'absent', checkInTime: null, photo: null },
+            { id: 47, name: 'Penelope Thomas', rollNumber: '047', status: 'absent', checkInTime: null, photo: null },
+            { id: 48, name: 'Leo Jackson', rollNumber: '048', status: 'absent', checkInTime: null, photo: null },
+            { id: 49, name: 'Riley White', rollNumber: '049', status: 'absent', checkInTime: null, photo: null },
+            { id: 50, name: 'Asher Harris', rollNumber: '050', status: 'absent', checkInTime: null, photo: null }
+        ];
+        
+        let selectedPhoto = null;
+
+        function login() {
+            const code = document.getElementById('accessCode').value;
+            if (code === ACCESS_CODE) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainScreen').style.display = 'block';
+                initializeApp();
+            } else {
+                alert('❌ Incorrect access code! Please try again.');
+                document.getElementById('accessCode').value = '';
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('mainScreen').style.display = 'none';
+                document.getElementById('accessCode').value = '';
+            }
+        }
+
+        function initializeApp() {
+            updateDateTime();
+            renderChildren();
+            updateStats();
+            
+            // Update time every minute
+            setInterval(updateDateTime, 60000);
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('dateTime').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        function renderChildren() {
+            const grid = document.getElementById('childrenGrid');
+            grid.innerHTML = '';
+
+            children.forEach(child => {
+                const childCard = document.createElement('div');
+                childCard.className = 'child-card';
+                
+                const isChecked = child.status === 'present' ? 'checked' : '';
+
+                childCard.innerHTML = `
+                    <button class="remove-btn" onclick="removeChild(${child.id})" title="Remove student">×</button>
+                    <div class="status-indicator status-${child.status}"></div>
+                    <div class="student-photo" onclick="changeStudentPhoto(${child.id})" title="Click to change photo">
+                        ${child.photo ? `<img src="${child.photo}" alt="${child.name}">` : `<div class="photo-preview-text">Click to add<br>photo</div>`}
+                    </div>
+                    <div class="student-info">
+                        <div class="child-name">${child.name}</div>
+                        <div style="color: #666; font-size: 0.8em;">Roll: ${child.rollNumber}</div>
+                        ${child.checkInTime ? `<div class="check-in-time">Checked in: ${child.checkInTime}</div>` : ''}
+                    </div>
+                    <div class="attendance-control">
+                        <input type="checkbox" class="attendance-checkbox" id="checkbox-${child.id}" ${isChecked} onchange="toggleAttendance(${child.id})">
+                        <label for="checkbox-${child.id}">Present</label>
+                    </div>
+                `;
+
+                grid.appendChild(childCard);
+            });
+        }
+
+        function previewPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    selectedPhoto = e.target.result;
+                    const preview = document.getElementById('photoPreview');
+                    preview.innerHTML = `<img src="${selectedPhoto}" alt="Preview">`;
+                    document.getElementById('removePhotoBtn').style.display = 'inline-block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removePreviewPhoto() {
+            selectedPhoto = null;
+            const preview = document.getElementById('photoPreview');
+            preview.innerHTML = '<div class="photo-preview-text">Click to add<br>student photo</div>';
+            document.getElementById('photoInput').value = '';
+            document.getElementById('removePhotoBtn').style.display = 'none';
+        }
+
+        function changeStudentPhoto(childId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const child = children.find(c => c.id === childId);
+                        child.photo = event.target.result;
+                        renderChildren();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        function toggleAttendance(childId) {
+            const child = children.find(c => c.id === childId);
+            const checkbox = document.getElementById(`checkbox-${childId}`);
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            if (checkbox.checked) {
+                child.status = 'present';
+                child.checkInTime = timeString;
+                showCelebration(getRandomEmoji());
+            } else {
+                child.status = 'absent';
+                child.checkInTime = null;
+            }
+
+            renderChildren();
+            updateStats();
+        }
+
+        function getRandomEmoji() {
+            const emojis = ['😊', '😄', '🤗', '😎', '🤩', '😋', '🥳', '😇', '🤠', '🦄', '🐱', '🐶', '🐸', '🦊', '🐨'];
+            return emojis[Math.floor(Math.random() * emojis.length)];
+        }
+
+        function showCelebration(emoji) {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = emoji;
+            document.body.appendChild(celebration);
+            
+            setTimeout(() => {
+                document.body.removeChild(celebration);
+            }, 1000);
+        }
+
+        function updateStats() {
+            const present = children.filter(c => c.status === 'present').length;
+            const absent = children.filter(c => c.status === 'absent').length;
+
+            document.getElementById('presentCount').textContent = present;
+            document.getElementById('absentCount').textContent = absent;
+        }
+
+        function showAddChildModal() {
+            document.getElementById('addChildModal').style.display = 'block';
+            document.getElementById('childNameInput').focus();
+            removePreviewPhoto(); // Reset photo preview
+        }
+
+        function closeModal() {
+            document.getElementById('addChildModal').style.display = 'none';
+            document.getElementById('childNameInput').value = '';
+            document.getElementById('rollNumberInput').value = '';
+            removePreviewPhoto();
+        }
+
+        function addChild() {
+            const name = document.getElementById('childNameInput').value.trim();
+            const rollNumber = document.getElementById('rollNumberInput').value.trim();
+            
+            if (name && rollNumber) {
+                // Check if roll number already exists
+                if (children.some(c => c.rollNumber === rollNumber)) {
+                    alert('Roll number already exists! Please use a different roll number.');
+                    return;
+                }
+                
+                const newId = Math.max(...children.map(c => c.id), 0) + 1;
+                children.push({
+                    id: newId,
+                    name: name,
+                    rollNumber: rollNumber,
+                    status: 'absent',
+                    checkInTime: null,
+                    photo: selectedPhoto
+                });
+                
+                // Sort children by roll number
+                children.sort((a, b) => a.rollNumber.localeCompare(b.rollNumber));
+                
+                renderChildren();
+                updateStats();
+                closeModal();
+                showCelebration('👋');
+            } else {
+                alert('Please enter both name and roll number!');
+            }
+        }
+
+        function removeChild(childId) {
+            const child = children.find(c => c.id === childId);
+            if (confirm(`Remove ${child.name} from the list?`)) {
+                children = children.filter(c => c.id !== childId);
+                renderChildren();
+                updateStats();
+            }
+        }
+
+        function resetAttendance() {
+            if (confirm('Reset attendance for all students? This will uncheck all checkboxes.')) {
+                children.forEach(child => {
+                    child.status = 'pending';
+                    child.checkInTime = null;
+                });
+                renderChildren();
+                updateStats();
+            }
+        }
+
+        function exportAttendance() {
+            const report = generateReport();
+            document.getElementById('reportContent').textContent = report;
+            document.getElementById('reportModal').style.display = 'block';
+        }
+
+        function generateReport() {
+            const date = new Date().toLocaleDateString();
+            const time = new Date().toLocaleTimeString();
+            let report = `ATTENDANCE REPORT\n`;
+            report += `Date: ${date}\n`;
+            report += `Time Generated: ${time}\n`;
+            report += '='.repeat(50) + '\n\n';
+            
+            const present = children.filter(c => c.status === 'present');
+            const absent = children.filter(c => c.status === 'absent');
+            
+            // Summary Statistics
+            report += `ATTENDANCE SUMMARY:\n`;
+            report += `-`.repeat(20) + '\n';
+            report += `Total Students: ${children.length}\n`;
+            report += `Present: ${present.length} (${((present.length/children.length)*100).toFixed(1)}%)\n`;
+            report += `Absent: ${absent.length} (${((absent.length/children.length)*100).toFixed(1)}%)\n\n`;
+            
+            // Present Students
+            if (present.length > 0) {
+                report += `PRESENT STUDENTS (${present.length}):\n`;
+                report += `-`.repeat(25) + '\n';
+                present.forEach((child, index) => {
+                    report += `${(index + 1).toString().padStart(2, '0')}. Roll: ${child.rollNumber.padEnd(4)} | ${child.name.padEnd(20)} | Check-in: ${child.checkInTime}\n`;
+                });
+                report += '\n';
+            }
+            
+            // Absent Students
+            if (absent.length > 0) {
+                report += `ABSENT STUDENTS (${absent.length}):\n`;
+                report += `-`.repeat(22) + '\n';
+                absent.forEach((child, index) => {
+                    report += `${(index + 1).toString().padStart(2, '0')}. Roll: ${child.rollNumber.padEnd(4)} | ${child.name.padEnd(20)} | Status: ABSENT\n`;
+                });
+                report += '\n';
+            }
+            
+            // Complete Class List (alphabetical)
+            report += `COMPLETE CLASS LIST (Alphabetical):\n`;
+            report += `-`.repeat(35) + '\n';
+            const sortedChildren = [...children].sort((a, b) => a.name.localeCompare(b.name));
+            sortedChildren.forEach((child, index) => {
+                const status = child.status.toUpperCase();
+                const statusIcon = child.status === 'present' ? '✓' : '✗';
+                const timeInfo = child.checkInTime ? ` (${child.checkInTime})` : '';
+                report += `${(index + 1).toString().padStart(2, '0')}. Roll: ${child.rollNumber.padEnd(4)} | ${child.name.padEnd(20)} | ${statusIcon} ${status}${timeInfo}\n`;
+            });
+            
+            report += '\n' + '='.repeat(50) + '\n';
+            report += `Report generated by Kids Attendance Tracker\n`;
+            report += `Generated on: ${new Date().toString()}\n`;
+            
+            return report;
+        }
+
+        function downloadReport() {
+            const report = document.getElementById('reportContent').textContent;
+            const date = new Date().toLocaleDateString().replace(/\//g, '-');
+            
+            // Create and download file
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `attendance_report_${date}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        // Allow Enter key to login
+        document.getElementById('accessCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        // Allow Enter key to add child
+        document.getElementById('childNameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('rollNumberInput').focus();
+            }
+        });
+        
+        document.getElementById('rollNumberInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addChild();
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('addChildModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+            
+            const reportModal = document.getElementById('reportModal');
+            if (event.target === reportModal) {
+                closeReportModal();
+            }
+        }
+    </script>
+</body>
+</html>
